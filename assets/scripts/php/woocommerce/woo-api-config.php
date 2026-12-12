@@ -24,7 +24,12 @@ add_action( 'wp_enqueue_scripts', function () {
 		'moveat-main',
 		'MOVEAT_WOO_API_CONFIG',
 		[
-			'baseUrl'       => untrailingslashit( home_url( '/' ) ),
+			// Адрес сайта без языкового префикса: REST API живёт только на /wp-json/,
+			// а home_url() на украинских страницах Polylang превращает в /uk →
+			// запросы уходили на /uk/wp-json/... и получали 404.
+			'baseUrl'       => untrailingslashit( (string) get_option( 'home' ) ),
+			// Страница оплаты /order-pay/ на языке текущей страницы (нет перевода — русская).
+			'orderPayUrl'   => $has_page_helpers ? moveat_localized_page_url( 'order-pay', $lang ) : home_url( '/order-pay/' ),
 			'nonce'         => wp_create_nonce( 'wp_rest' ),
 			'storeApiNonce' => wp_create_nonce( 'wc_store_api' ),
 			'cartUrl'       => get_permalink( 700 ) ?: ( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),

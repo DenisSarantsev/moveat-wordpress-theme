@@ -162,13 +162,21 @@ async function handleSubmit(e) {
 		// Редиректим на страницу выбора метода оплаты. REST Orders API возвращает id и order_key.
 		if (result?.id && result?.order_key) {
 			isRedirecting = true;
-			const base =
-				window.MOVEAT_WOO_API_CONFIG?.baseUrl || window.location.origin;
+			// Страница оплаты на языке текущей страницы (woo-api-config.php)
+			const config = window.MOVEAT_WOO_API_CONFIG ?? {};
+			const orderPayUrl = new URL(
+				config.orderPayUrl || `${config.baseUrl || window.location.origin}/order-pay/`,
+				window.location.origin,
+			);
+			orderPayUrl.searchParams.set("order_id", String(result.id));
+			orderPayUrl.searchParams.set("order_key", result.order_key);
 			// ?payment=parts (пришли с плашки «Оплата частями») передаём дальше —
 			// на странице оплаты по нему сразу выбирается этот способ.
 			const payment = new URLSearchParams(window.location.search).get("payment");
-			const paymentArg = payment ? `&payment=${encodeURIComponent(payment)}` : "";
-			window.location.href = `${base}/order-pay/?order_id=${result.id}&order_key=${result.order_key}${paymentArg}`;
+			if (payment) {
+				orderPayUrl.searchParams.set("payment", payment);
+			}
+			window.location.href = orderPayUrl.toString();
 			return;
 		}
 
