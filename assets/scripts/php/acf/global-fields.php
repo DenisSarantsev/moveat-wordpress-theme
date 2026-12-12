@@ -78,6 +78,25 @@ if ( function_exists( 'acf_add_local_field_group' ) ) {
 				// Polylang Pro: не копировать и не синхронизировать между языковыми версиями.
 				'translations' => 'ignore',
 			],
+			// Кнопка со ссылкой под товаром в письме клиенту после оплаты.
+			// В заказ попадает копия на момент покупки — см. woocommerce/product-email-description.php.
+			[
+				'key' => 'field_moveat_product_email_link',
+				'label' => 'Ссылка для письма об оплате',
+				'name' => 'product_email_link',
+				'type' => 'url',
+				'instructions' => 'Страница, на которую ведёт кнопка в письме клиенту после оплаты (под названием товара). Пусто — кнопки нет. У каждой языковой версии товара — своя ссылка: в украинском товаре укажите украинскую страницу.',
+				'translations' => 'ignore',
+			],
+			[
+				'key' => 'field_moveat_product_email_link_label',
+				'label' => 'Текст кнопки в письме об оплате',
+				'name' => 'product_email_link_label',
+				'type' => 'text',
+				'instructions' => 'Например: «Перейти к материалам». Пусто — стандартный текст на языке заказа.',
+				'maxlength' => 60,
+				'translations' => 'ignore',
+			],
 		],
 		'location' => [
 			[

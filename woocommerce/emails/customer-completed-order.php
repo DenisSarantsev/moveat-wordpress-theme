@@ -180,6 +180,9 @@ if ( ! isset( $order ) || ! is_a( $order, 'WC_Order' ) ) {
 						$line_subtotal = $order->get_formatted_line_subtotal( $item );
 						// Состав покупки — копия, сохранённая в заказе (woocommerce/product-email-description.php).
 						$item_description = function_exists( 'moveat_order_item_email_description' ) ? moveat_order_item_email_description( $item ) : '';
+						// Кнопка со ссылкой — тоже копия из заказа. Свой текст не задан — из словаря.
+						$item_link = function_exists( 'moveat_order_item_email_link' ) ? moveat_order_item_email_link( $item ) : array( 'url' => '', 'label' => '' );
+						$item_link_label = '' !== $item_link['label'] ? $item_link['label'] : moveat_email_text( $t, 'item_link' );
 						?>
 						<table width="100%" style="border-collapse:collapse;margin-bottom:8px;">
 							<tr>
@@ -190,6 +193,13 @@ if ( ! isset( $order ) || ! is_a( $order, 'WC_Order' ) ) {
 							<?php if ( '' !== $item_description ) : ?>
 							<tr>
 								<td colspan="3" style="padding:0 0 8px;text-align:left;color:#666;font-size:13px;line-height:140%;"><?php echo nl2br( esc_html( $item_description ) ); ?></td>
+							</tr>
+							<?php endif; ?>
+							<?php if ( '' !== $item_link['url'] ) : ?>
+							<tr>
+								<td colspan="3" style="padding:4px 0 12px;text-align:left;">
+									<a href="<?php echo esc_url( $item_link['url'] ); ?>" target="_blank" rel="noopener" style="display:inline-block;padding:10px 20px;background:#ff7f13;border-radius:10px;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;line-height:120%;"><?php echo esc_html( $item_link_label ); ?></a>
+								</td>
 							</tr>
 							<?php endif; ?>
 						</table>
