@@ -16,6 +16,8 @@ require_once __DIR__ . '/banners/post-type.php';
 require_once __DIR__ . '/banners/shortcodes.php';
 // Словари переводов (assets/dictionaries) и определение текущего языка.
 require_once __DIR__ . '/main/dictionaries.php';
+// Словари для JS темы: window.MOVEAT_I18N на языке страницы.
+require_once __DIR__ . '/main/script-dictionaries.php';
 // SVG-иконки: moveat_icon( 'instagram' ) вместо шрифтов иконок с CDN.
 require_once __DIR__ . '/main/icons.php';
 // Меньше блокирующих запросов в <head>: без стилей WooCommerce и jquery-migrate, стили плагинов — асинхронно.
@@ -62,10 +64,14 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require_once __DIR__ . '/woocommerce/api/setup.php';
 	// Хуки для управления статусами заказов и редиректами после оплаты.
 	require_once __DIR__ . '/woocommerce/order-hooks.php';
+	// Очистка корзины покупателя после успешной оплаты (в т. ч. из вебхука, без покупателя).
+	require_once __DIR__ . '/woocommerce/clear-cart-after-payment.php';
 	// Заказы с нулевой суммой — проводятся без оплаты.
 	require_once __DIR__ . '/woocommerce/free-order.php';
 	// Cron-сверка статусов mono (страховка на случай недоставленного вебхука).
 	require_once __DIR__ . '/woocommerce/mono-status-reconcile.php';
+	// Обновление публичного ключа mono, если подпись вебхука не сошлась (плагин кэширует ключ навсегда).
+	require_once __DIR__ . '/woocommerce/mono-webhook-pubkey.php';
 	// Журнал попыток оплаты и кодов отказов mono/PayPal (assets/logs/payments.log).
 	require_once __DIR__ . '/payment-logs/index.php';
 	// Создание заказа
@@ -80,6 +86,8 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require_once __DIR__ . '/woocommerce/emails/email-language.php';
 	// Напоминание об оплате (пользователю и менеджерам)
 	require_once __DIR__ . '/woocommerce/emails/reminders.php';
+	// Описание товара для письма об оплате: копия в позиции заказа на момент покупки.
+	require_once __DIR__ . '/woocommerce/product-email-description.php';
 	// Сообщение о выполненном заказе админу
 	require_once __DIR__ . '/woocommerce/emails/completed-order.php';
 	// Подтверждение доната донатору

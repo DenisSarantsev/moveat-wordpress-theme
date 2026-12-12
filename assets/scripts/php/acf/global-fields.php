@@ -63,6 +63,21 @@ if ( function_exists( 'acf_add_local_field_group' ) ) {
 				'layout' => 'horizontal',
 				'return_format' => 'value',
 			],
+			// Текст под названием товара в письме клиенту после оплаты
+			// (woocommerce/emails/customer-completed-order.php). В заказ попадает
+			// его копия на момент покупки — см. woocommerce/product-email-description.php.
+			[
+				'key' => 'field_moveat_product_email_description',
+				'label' => 'Описание для письма об оплате',
+				'name' => 'product_email_description',
+				'type' => 'textarea',
+				'instructions' => 'Коротко: что входит в покупку. Каждый пункт — с новой строки. Выводится в письме клиенту после оплаты под названием товара. Пусто — блок в письме не выводится. У каждой языковой версии товара — своё описание.',
+				'rows' => 6,
+				// Храним текст как есть — переносы превращаются в <br> в шаблоне письма.
+				'new_lines' => '',
+				// Polylang Pro: не копировать и не синхронизировать между языковыми версиями.
+				'translations' => 'ignore',
+			],
 		],
 		'location' => [
 			[

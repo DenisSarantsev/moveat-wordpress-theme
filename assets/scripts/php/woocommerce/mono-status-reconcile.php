@@ -284,6 +284,37 @@ function reconcile_single_order( $order, $token, $force = false ) {
 	}
 }
 
+/**
+ * Проверка при возврате покупателя с оплаты (order-hooks.php).
+ *
+ * Mono возвращает покупателя на сайт сразу после оплаты, а вебхук может прийти
+ * позже (или не прийти). Прежде чем считать неоплаченный заказ неудачным,
+ * спрашиваем статус инвойса у mono: success — проводим оплату сразу.
+ * Остальные статусы обрабатывает вызывающий.
+ *
+ * @return string|null Статус инвойса или null (нет токена/invoiceId/ответа API).
+ */
+function check_order_on_return( $order ) {
+	$token      = get_merchant_token();
+	$invoice_id = get_invoice_id( $order );
+	if ( empty( $token ) || empty( $invoice_id ) ) {
+		return null;
+	}
+
+	$status = fetch_invoice_status( $invoice_id, $token );
+
+	if ( 'success' === $status && ! $order->is_paid() && ! $order->has_status( array( 'processing', 'completed' ) ) ) {
+		$order->add_order_note( sprintf(
+			'Mono-проверка при возврате покупателя: инвойс %s оплачен (success), вебхук ещё не дошёл. Заказ помечен как оплаченный.',
+			$invoice_id
+		) );
+		$order->payment_complete( $invoice_id );
+		log_line( "#{$order->get_id()}: возврат покупателя, success → payment_complete" );
+	}
+
+	return $status;
+}
+
 /* -------------------------------------------------------------------------
  * 3. Обращение к API Монобанка
  * ---------------------------------------------------------------------- */

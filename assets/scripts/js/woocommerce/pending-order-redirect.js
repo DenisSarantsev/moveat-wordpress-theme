@@ -60,15 +60,18 @@ const runPendingOrderRedirect = () => {
 	const config = getConfig();
 	const thankYouUrl =
 		config.thankYouUrl ?? `${window.location.origin}/stranicza-spasibo/`;
-	const payProblemSlug = "pay-problem";
-	const thankYouSlug = "stranicza-spasibo";
+	// Slug'и всех языковых версий страниц (woo-api-config.php)
+	const payProblemSlugs = config.payProblemSlugs ?? ["pay-problem"];
+	const thankYouSlugs = config.thankYouSlugs ?? ["stranicza-spasibo"];
 	const pathname = window.location.pathname;
+	const isOnPage = (slugs) =>
+		slugs.some((slug) => pathEndsWithSlug(pathname, slug));
 
-	if (pathEndsWithSlug(pathname, payProblemSlug)) {
+	if (isOnPage(payProblemSlugs)) {
 		return;
 	}
 
-	if (pathEndsWithSlug(pathname, thankYouSlug)) {
+	if (isOnPage(thankYouSlugs)) {
 		window.location.reload();
 		return;
 	}

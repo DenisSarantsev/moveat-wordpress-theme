@@ -30,7 +30,14 @@ return [
 
 		'contact_before'   => 'Маєте запитання або виникли проблеми з оплатою замовлення? Пишіть нам на пошту',
 		'contact_after'    => 'або в месенджери.',
-		'footer'           => 'Moveat Expert',
+
+		// Ссылка на публичную оферту (над подписью)
+		'offer_link'       => 'Публічний договір (оферта)↗️',
+		'offer_url'        => 'https://moveat.expert/uk/publichnij-dogovir-oferta-na-zamovlennya-kupivlyu-prodazh-i-dostavku-tovariv/',
+
+		// Подпись — ссылка на юридическую информацию (украинская версия страницы)
+		'footer'           => 'Moveat Expert↗️',
+		'legal_url'        => 'https://moveat.expert/uk/yuridichna-adresa/',
 	],
 
 	// Ссылки на мессенджеры в письме

@@ -76,10 +76,93 @@ function moveat_is_donation_order( $order ) {
 }
 
 /*
-	URL страницы благодарности с параметрами заказа.
+	Служебные страницы оплаты. Ключ — slug русской (основной) страницы;
+	переводы связаны с ней в Polylang (украинские: /uk/diakuiemo-za-pokupku/,
+	/uk/pomilka-oplati/).
 */
-function moveat_get_thankyou_page_url( $order ) {
-	$url = home_url( '/stranicza-spasibo/' );
+define( 'MOVEAT_THANKYOU_PAGE_SLUG', 'stranicza-spasibo' );
+define( 'MOVEAT_PAY_PROBLEM_PAGE_SLUG', 'pay-problem' );
+
+/*
+	Язык для служебных страниц: язык заказа, без заказа — текущий язык Polylang.
+	Пустая строка — язык по умолчанию.
+*/
+function moveat_payment_pages_lang( $order = null ) {
+	if ( $order && is_a( $order, 'WC_Order' ) && function_exists( 'moveat_order_lang' ) ) {
+		return moveat_order_lang( $order );
+	}
+
+	if ( function_exists( 'pll_current_language' ) ) {
+		return (string) pll_current_language( 'slug' );
+	}
+
+	return '';
+}
+
+/*
+	ID основной страницы и всех её переводов в Polylang.
+*/
+function moveat_page_translation_ids( $slug ) {
+	$page = get_page_by_path( $slug );
+	if ( ! $page ) {
+		return array();
+	}
+
+	$ids = array( (int) $page->ID );
+
+	if ( function_exists( 'pll_get_post_translations' ) ) {
+		$ids = array_merge( $ids, array_map( 'intval', array_values( (array) pll_get_post_translations( $page->ID ) ) ) );
+	}
+
+	return array_values( array_unique( $ids ) );
+}
+
+/*
+	Адрес страницы на нужном языке. Нет перевода — адрес основной страницы.
+*/
+function moveat_localized_page_url( $slug, $lang = '' ) {
+	$url  = home_url( '/' . $slug . '/' );
+	$page = get_page_by_path( $slug );
+
+	if ( $page && $lang && function_exists( 'pll_get_post' ) ) {
+		$translated = pll_get_post( $page->ID, $lang );
+		if ( $translated ) {
+			$link = get_permalink( $translated );
+			if ( $link ) {
+				$url = $link;
+			}
+		}
+	}
+
+	return $url;
+}
+
+/*
+	Текущая страница — служебная страница (на любом языке)?
+*/
+function moveat_is_localized_page( $slug ) {
+	if ( ! function_exists( 'is_page' ) ) {
+		return false;
+	}
+
+	$ids = moveat_page_translation_ids( $slug );
+
+	return $ids ? is_page( $ids ) : is_page( $slug );
+}
+
+function moveat_is_thankyou_page() {
+	return moveat_is_localized_page( MOVEAT_THANKYOU_PAGE_SLUG );
+}
+
+function moveat_is_pay_problem_page() {
+	return moveat_is_localized_page( MOVEAT_PAY_PROBLEM_PAGE_SLUG );
+}
+
+/*
+	Адреса служебных страниц на языке заказа, с параметрами заказа.
+*/
+function moveat_payment_page_url_for_order( $slug, $order ) {
+	$url = moveat_localized_page_url( $slug, moveat_payment_pages_lang( $order ) );
 
 	if ( ! $order || ! is_a( $order, 'WC_Order' ) ) {
 		return $url;
@@ -92,6 +175,20 @@ function moveat_get_thankyou_page_url( $order ) {
 		),
 		$url
 	);
+}
+
+/*
+	URL страницы благодарности с параметрами заказа (на языке заказа).
+*/
+function moveat_get_thankyou_page_url( $order ) {
+	return moveat_payment_page_url_for_order( MOVEAT_THANKYOU_PAGE_SLUG, $order );
+}
+
+/*
+	URL страницы ошибки оплаты с параметрами заказа (на языке заказа).
+*/
+function moveat_get_pay_problem_page_url( $order ) {
+	return moveat_payment_page_url_for_order( MOVEAT_PAY_PROBLEM_PAGE_SLUG, $order );
 }
 
 /*
@@ -112,7 +209,7 @@ add_action( 'template_redirect', function() {
 		return;
 	}
 
-	if ( ! function_exists( 'is_page' ) || ! is_page( 'pay-problem' ) ) {
+	if ( ! moveat_is_pay_problem_page() ) {
 		return;
 	}
 
@@ -160,13 +257,18 @@ add_action( 'template_redirect', function() {
 	}
 
 	// Если уже на странице благодарности или на странице ошибки — ничего не делаем
-	if ( function_exists( 'is_page' ) && ( is_page( 'stranicza-spasibo' ) || is_page( 'pay-problem' ) ) ) {
+	if ( moveat_is_thankyou_page() || moveat_is_pay_problem_page() ) {
 		return;
 	}
 
 	// Иначе перенаправляем на страницу спасибо с order_id/order_key из cookie.
-	$pending = moveat_parse_pending_order_cookie();
-	$redirect_url = home_url( '/stranicza-spasibo/' );
+	// Язык страницы — язык заказа (если заказ из cookie найден), иначе текущий.
+	$pending       = moveat_parse_pending_order_cookie();
+	$pending_order = $pending['order_id'] && function_exists( 'wc_get_order' ) ? wc_get_order( $pending['order_id'] ) : false;
+	if ( $pending_order && ! hash_equals( (string) $pending_order->get_order_key(), (string) $pending['order_key'] ) ) {
+		$pending_order = false;
+	}
+	$redirect_url = moveat_localized_page_url( MOVEAT_THANKYOU_PAGE_SLUG, moveat_payment_pages_lang( $pending_order ) );
 
 	if ( $pending['order_id'] && $pending['order_key'] ) {
 		$redirect_url = add_query_arg(
@@ -192,8 +294,8 @@ add_action( 'template_redirect', function() {
 		return;
 	}
 
-	// Действуем только на странице со слагом 'stranicza-spasibo'
-	if ( ! function_exists( 'is_page' ) || ! is_page( 'stranicza-spasibo' ) ) {
+	// Действуем только на странице благодарности (любая языковая версия)
+	if ( ! moveat_is_thankyou_page() ) {
 		return;
 	}
 
@@ -236,6 +338,24 @@ add_action( 'template_redirect', function() {
 	$status = $order->get_status(); // например 'pending', 'failed', 'processing', 'completed'
 
 	/*
+		mono: вебхук мог ещё не дойти. Прежде чем считать оплату неудачной,
+		спрашиваем статус инвойса у mono. success — заказ проводится сразу,
+		processing/hold — оплата ещё идёт: заказ не трогаем (его добьёт вебхук
+		или cron-сверка) и показываем страницу благодарности.
+		created/failure/expired или нет ответа API — прежняя логика ниже.
+	*/
+	if ( 'pending' === $status && 'mono_gateway' === $order->get_payment_method() && function_exists( '\\Moveat\\Woo\\Mono\\check_order_on_return' ) ) {
+		$mono_status = \Moveat\Woo\Mono\check_order_on_return( $order );
+		$order       = wc_get_order( $order_id );
+		$status      = $order->get_status();
+
+		if ( 'pending' === $status && in_array( $mono_status, array( 'processing', 'hold' ), true ) ) {
+			$clear_cookie();
+			return;
+		}
+	}
+
+	/*
 		Если заказ в статусе 'pending' — помечаем как failed и показываем страницу проблемы.
 		Это упрощённая логика: если пользователь вернулся с процесса оплаты, а заказ
 		всё ещё в ожидании, считаем, что оплата не прошла.
@@ -249,7 +369,7 @@ add_action( 'template_redirect', function() {
 				'order_id'  => $order_id,
 				'order_key' => $order_key,
 			),
-			home_url( '/pay-problem/' )
+			moveat_localized_page_url( MOVEAT_PAY_PROBLEM_PAGE_SLUG, moveat_payment_pages_lang( $order ) )
 		);
 
 		$clear_cookie();
@@ -264,7 +384,7 @@ add_action( 'template_redirect', function() {
 				'order_id'  => $order_id,
 				'order_key' => $order_key,
 			),
-			home_url( '/pay-problem/' )
+			moveat_localized_page_url( MOVEAT_PAY_PROBLEM_PAGE_SLUG, moveat_payment_pages_lang( $order ) )
 		);
 
 		$clear_cookie();

@@ -7,6 +7,7 @@
 */
 
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 
 const roundDonationAmount = (value) => {
 	if (!Number.isFinite(value) || value <= 0) return 0;
@@ -141,7 +142,7 @@ const handleDonationSubmit = async () => {
 
 	const api = window.MOVEAT_API?.woocommerce;
 	if (!api?.httpClient?.post || !api?.checkout?.payOrder) {
-		showSystemMessage("error", "API не инициализирован.");
+		showSystemMessage("error", t("donations", "api_unavailable"));
 		return;
 	}
 
@@ -164,7 +165,7 @@ const handleDonationSubmit = async () => {
 		if (!orderResult?.id || !orderResult?.order_key) {
 			showSystemMessage(
 				"error",
-				"Не удалось создать заказ доната. Попробуйте позже.",
+				t("donations", "order_error"),
 			);
 			return;
 		}
@@ -184,13 +185,13 @@ const handleDonationSubmit = async () => {
 
 		showSystemMessage(
 			"error",
-			"Не удалось получить ссылку на оплату. Попробуйте позже.",
+			t("donations", "payment_link_error"),
 		);
 	} catch (err) {
 		console.error("[donation-process] submit error:", err);
 		showSystemMessage(
 			"error",
-			err?.message ?? "Ошибка при инициации оплаты доната.",
+			err?.message ?? t("donations", "payment_error"),
 		);
 	} finally {
 		isSubmitting = false;

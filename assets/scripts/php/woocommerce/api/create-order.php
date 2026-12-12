@@ -122,6 +122,11 @@ function moveat_proxy_create_order( \WP_REST_Request $request ) {
         $lang_order = wc_get_order( (int) $data['id'] );
         if ( $lang_order ) {
             moveat_set_order_lang( $lang_order );
+            // Ключ сессии покупателя — чтобы очистить его корзину после оплаты
+            // (woocommerce/clear-cart-after-payment.php).
+            if ( function_exists( 'moveat_remember_cart_session' ) ) {
+                moveat_remember_cart_session( $lang_order );
+            }
             $lang_order->save();
         }
     }

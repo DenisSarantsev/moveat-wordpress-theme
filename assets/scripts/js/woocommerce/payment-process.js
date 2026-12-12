@@ -9,6 +9,7 @@
 */
 
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 
 // ─── DOM-узлы ─────────────────────────────────────────────────────────────────
 
@@ -62,8 +63,6 @@ let checkoutCloseTween = null;
 const POLL_INTERVAL = 5000;
 const INSTALMENTS_TIMEOUT_MS = 15 * 60 * 1000;
 const SUCCESS_REDIRECT_DELAY = 1500;
-const INSTALMENTS_TIMEOUT_TEXT =
-	"Мы не дождались ответа банка. Если вы подтвердили покупку в приложении monobank — напишите нам, заказ уже создан.";
 
 // ─── Маппинг data-method → WooCommerce payment gateway slug ──────────────────
 
@@ -246,10 +245,7 @@ async function handlePay() {
 
 	const { orderId, orderKey } = getOrderParams();
 	if (!orderId || !orderKey) {
-		showSystemMessage(
-			"Не удалось определить заказ. Проверьте ссылку.",
-			"error",
-		);
+		showSystemMessage("error", t("order-pay", "order_not_found"));
 		return;
 	}
 
@@ -257,7 +253,7 @@ async function handlePay() {
 
 	const api = window.MOVEAT_API && window.MOVEAT_API.woocommerce;
 	if (!api) {
-		showSystemMessage("API не инициализирован.", "error");
+		showSystemMessage("error", t("order-pay", "api_unavailable"));
 		return;
 	}
 
@@ -323,13 +319,10 @@ async function handlePay() {
 			return;
 		}
 
-		showSystemMessage(
-			"Не удалось получить ссылку на оплату. Попробуйте позже.",
-			"error",
-		);
+		showSystemMessage("error", t("order-pay", "payment_link_error"));
 	} catch (err) {
 		console.error("[payment-process] pay error:", err);
-		showSystemMessage(err?.message ?? "Ошибка при инициации оплаты.", "error");
+		showSystemMessage("error", err?.message ?? t("order-pay", "payment_error"));
 	} finally {
 		isSubmitting = false;
 		setLoading(false);
@@ -513,7 +506,7 @@ async function pollInstalment(pollUrl) {
 		if (Date.now() >= deadline) break;
 	}
 
-	return { done: true, ok: false, message: INSTALMENTS_TIMEOUT_TEXT };
+	return { done: true, ok: false, message: t("order-pay", "instalments_timeout") };
 }
 
 async function payInstalments(api, orderId, orderKey) {

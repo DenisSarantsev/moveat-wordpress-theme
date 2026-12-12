@@ -91,16 +91,19 @@ document.addEventListener('DOMContentLoaded', () => {
  					} catch (e) {}
  				}
  			}
- 			const closeInner = closeSrc ? `<img src="${closeSrc}" alt="Закрыть">` : '×';
+ 			// Подписи — из словаря страницы (assets/dictionaries/scripts/product-page).
+ 			const i18n = (window.MOVEAT_I18N && window.MOVEAT_I18N['product-page']) || {};
+ 			const label = (key) => (typeof i18n[key] === 'string' ? i18n[key] : '');
+ 			const closeInner = closeSrc ? `<img src="${closeSrc}" alt="${label('close')}">` : '×';
 			const overlay = document.createElement('div');
 			overlay.className = 'product-lightbox';
 			overlay.setAttribute('data-product-lightbox', '');
 			overlay.setAttribute('aria-hidden', 'false');
 			overlay.innerHTML = `
- 				<button class="product-lightbox__close" type="button" aria-label="Закрыть" data-lightbox-close>${closeInner}</button>
-				<button class="product-lightbox__arrow product-lightbox__arrow--prev" type="button" aria-label="Предыдущее фото" data-lightbox-prev>‹</button>
-				<img class="product-lightbox__image" alt="Изображение товара" data-lightbox-image>
-				<button class="product-lightbox__arrow product-lightbox__arrow--next" type="button" aria-label="Следующее фото" data-lightbox-next>›</button>
+ 				<button class="product-lightbox__close" type="button" aria-label="${label('close')}" data-lightbox-close>${closeInner}</button>
+				<button class="product-lightbox__arrow product-lightbox__arrow--prev" type="button" aria-label="${label('prev')}" data-lightbox-prev>‹</button>
+				<img class="product-lightbox__image" alt="${label('image')}" data-lightbox-image>
+				<button class="product-lightbox__arrow product-lightbox__arrow--next" type="button" aria-label="${label('next')}" data-lightbox-next>›</button>
 			`;
 			document.body.appendChild(overlay);
 			const lightboxImg = overlay.querySelector('[data-lightbox-image]');

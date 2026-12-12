@@ -8,6 +8,7 @@
 */
 
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 import {
 	refreshCartData,
 	toggleSummaryLoader,
@@ -192,7 +193,7 @@ function initApplyCoupon() {
 
 		const api = window.MOVEAT_API && window.MOVEAT_API.woocommerce;
 		if (!api || !api.coupons || typeof api.coupons.applyCoupon !== "function") {
-			showSystemMessage("error", "API промокодов недоступен");
+			showSystemMessage("error", t("cart", "coupon_unavailable"));
 			return;
 		}
 
@@ -216,7 +217,7 @@ function initApplyCoupon() {
 			setStateCouponError();
 			showSystemMessage(
 				"error",
-				"Произошла ошибка во время применения промокода",
+				t("cart", "coupon_apply_error"),
 			);
 		} finally {
 			// Снимаем блокировку элементов управления
@@ -250,7 +251,7 @@ function initRemoveCoupon() {
 			!api.coupons ||
 			typeof api.coupons.removeCoupon !== "function"
 		) {
-			showSystemMessage("error", "API промокодов недоступен");
+			showSystemMessage("error", t("cart", "coupon_unavailable"));
 			return;
 		}
 
@@ -279,7 +280,7 @@ function initRemoveCoupon() {
 		} catch (err) {
 			showSystemMessage(
 				"error",
-				"Произошла ошибка во время удаления промокода",
+				t("cart", "coupon_remove_error"),
 			);
 			deleteBtn.classList.remove("unactive");
 		} finally {

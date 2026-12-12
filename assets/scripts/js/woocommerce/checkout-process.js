@@ -1,4 +1,5 @@
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 
 // ─── DOM-узлы ─────────────────────────────────────────────────────────────────
 
@@ -134,7 +135,7 @@ async function handleSubmit(e) {
 
 	try {
 		const api = window.MOVEAT_API && window.MOVEAT_API.woocommerce;
-		if (!api) throw new Error("API не инициализирован");
+		if (!api) throw new Error(t("checkout", "api_unavailable"));
 
 		// Формируем payload в формате REST Orders API: billing, shipping, payment_method
 		const payload = {
@@ -171,12 +172,12 @@ async function handleSubmit(e) {
 			return;
 		}
 
-		showSystemMessage("Заказ оформлен!", "success");
+		showSystemMessage("success", t("checkout", "order_created"));
 	} catch (err) {
 		console.error("[checkout-process] placeOrder error:", err);
 
 		// Попытка аккуратно распарсить ошибку от WC Store API
-		let message = "Не удалось оформить заказ. Попробуйте позже.";
+		let message = t("checkout", "order_error");
 		// axios-like wrapper: err.response.data
 		const respData = err?.response?.data ?? err?.data ?? null;
 		if (respData) {
@@ -193,7 +194,7 @@ async function handleSubmit(e) {
 			message = err.message;
 		}
 
-		showSystemMessage(message, "error");
+		showSystemMessage("error", message);
 	} finally {
 		isSubmitting = false;
 

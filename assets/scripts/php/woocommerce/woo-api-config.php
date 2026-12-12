@@ -3,6 +3,23 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'wp_enqueue_scripts', function () {
 
+	// Страницы «Спасибо» и «Ошибка оплаты» — на текущем языке, плюс slug'и всех
+	// языковых версий, чтобы JS узнавал эти страницы (order-hooks.php).
+	$has_page_helpers = function_exists( 'moveat_localized_page_url' );
+	$page_slugs       = static function ( $slug ) use ( $has_page_helpers ) {
+		if ( ! $has_page_helpers ) {
+			return array( $slug );
+		}
+		$slugs = array_map(
+			static function ( $id ) {
+				return (string) get_post_field( 'post_name', $id );
+			},
+			moveat_page_translation_ids( $slug )
+		);
+		return array_values( array_unique( array_filter( array_merge( array( $slug ), $slugs ) ) ) );
+	};
+	$lang = $has_page_helpers ? moveat_payment_pages_lang() : '';
+
 	wp_localize_script(
 		'moveat-main',
 		'MOVEAT_WOO_API_CONFIG',
@@ -11,8 +28,10 @@ add_action( 'wp_enqueue_scripts', function () {
 			'nonce'         => wp_create_nonce( 'wp_rest' ),
 			'storeApiNonce' => wp_create_nonce( 'wc_store_api' ),
 			'cartUrl'       => get_permalink( 700 ) ?: ( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),
-			'thankYouUrl'   => home_url( '/stranicza-spasibo/' ),
-			'payProblemUrl' => home_url( '/pay-problem/' ),
+			'thankYouUrl'     => $has_page_helpers ? moveat_localized_page_url( MOVEAT_THANKYOU_PAGE_SLUG, $lang ) : home_url( '/stranicza-spasibo/' ),
+			'payProblemUrl'   => $has_page_helpers ? moveat_localized_page_url( MOVEAT_PAY_PROBLEM_PAGE_SLUG, $lang ) : home_url( '/pay-problem/' ),
+			'thankYouSlugs'   => $page_slugs( 'stranicza-spasibo' ),
+			'payProblemSlugs' => $page_slugs( 'pay-problem' ),
 		]
 	);
 

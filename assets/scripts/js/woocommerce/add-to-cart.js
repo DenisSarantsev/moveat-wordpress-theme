@@ -2,6 +2,7 @@
 	Файл реализует добавление товара в корзину для карточек каталога и страницы товара. 
 */
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 import { syncCartCount } from "./common/cart-count.js";
 
 // Безопасно приводит значение к целому количеству товара.
@@ -23,7 +24,7 @@ function getWooApi() {
 async function addToCartUseCase(productId, quantity = 1, triggerEl = null) {
 	const api = getWooApi();
 	if (!api) {
-		throw new Error("Woo API не инициализирован");
+		throw new Error(t("cart", "api_unavailable"));
 	}
 
 	if (triggerEl) {
@@ -34,7 +35,7 @@ async function addToCartUseCase(productId, quantity = 1, triggerEl = null) {
 	try {
 		const cart = await api.cart.addItem(productId, quantity);
 		syncCartCount(cart && cart.count ? cart.count : 0);
-		showSystemMessage("success", "Товар добавлен в корзину");
+		showSystemMessage("success", t("cart", "added"));
 
 		if (window.jQuery) {
 			window.jQuery(document.body).trigger("added_to_cart");
@@ -160,14 +161,14 @@ function handleProductCardAddedToCart(button) {
 	addedState.href = getCartPageUrl();
 	addedState.className =
 		"product-card__button product-card__button-cart added-to-cart-button";
-	addedState.setAttribute("aria-label", "Перейти в корзину");
+	addedState.setAttribute("aria-label", t("cart", "go_to_cart"));
 	addedState.innerHTML = `
 		<div class="product-page__added-to-cart">
 			<div class="product-page__added-to-cart_title">
 				<div class="product-page__added-to-cart_title-icons">
-					<img src="${cartIconFilled}" alt="Товар добавлен в корзину" />
+					<img src="${cartIconFilled}" alt="${t("cart", "added")}" />
 					<div class="product-page__added-to-cart_cart-icon">
-						<img src="${checkMarkIcon}" alt="Галочка" />
+						<img src="${checkMarkIcon}" alt="${t("cart", "check_mark")}" />
 					</div>
 				</div>
 			</div>
@@ -206,17 +207,17 @@ function handleProductPageAddedToCart(button) {
 	const addedState = document.createElement("a");
 	addedState.href = getCartPageUrl();
 	addedState.className = "product-page__added-to-cart proguct-page-button";
-	addedState.setAttribute("aria-label", "Перейти в корзину");
+	addedState.setAttribute("aria-label", t("cart", "go_to_cart"));
 	addedState.innerHTML = `
 		<div class="product-page__added-to-cart_title">
 			<div class="product-page__added-to-cart_title-icons">
-				<img src="${cartIconFilled}" alt="Товар добавлен в корзину" />
+				<img src="${cartIconFilled}" alt="${t("cart", "added")}" />
 				<div class="product-page__added-to-cart_cart-icon">
-					<img src="${checkMarkIcon}" alt="Галочка" />
+					<img src="${checkMarkIcon}" alt="${t("cart", "check_mark")}" />
 				</div>
 			</div>
 			<div class="product-page__added-to-cart_title-text">
-				Товар добавлен в корзину
+				${t("cart", "added")}
 			</div>
 		</div>
 	`;

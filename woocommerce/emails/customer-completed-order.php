@@ -178,6 +178,8 @@ if ( ! isset( $order ) || ! is_a( $order, 'WC_Order' ) ) {
 						$product_name = $item->get_name();
 						$qty = $item->get_quantity();
 						$line_subtotal = $order->get_formatted_line_subtotal( $item );
+						// Состав покупки — копия, сохранённая в заказе (woocommerce/product-email-description.php).
+						$item_description = function_exists( 'moveat_order_item_email_description' ) ? moveat_order_item_email_description( $item ) : '';
 						?>
 						<table width="100%" style="border-collapse:collapse;margin-bottom:8px;">
 							<tr>
@@ -185,6 +187,11 @@ if ( ! isset( $order ) || ! is_a( $order, 'WC_Order' ) ) {
 								<td style="width:15%;padding:6px 6px;text-align:left;"><?php echo esc_html( $qty ); ?> <?php echo esc_html( moveat_email_text( $t, 'qty_unit' ) ); ?></td>
 								<td style="width:25%;padding:6px 0;text-align:right;"><?php echo wp_kses_post( $line_subtotal ); ?></td>
 							</tr>
+							<?php if ( '' !== $item_description ) : ?>
+							<tr>
+								<td colspan="3" style="padding:0 0 8px;text-align:left;color:#666;font-size:13px;line-height:140%;"><?php echo nl2br( esc_html( $item_description ) ); ?></td>
+							</tr>
+							<?php endif; ?>
 						</table>
 					<?php endforeach; ?>
 				</td>
@@ -238,9 +245,25 @@ if ( ! isset( $order ) || ! is_a( $order, 'WC_Order' ) ) {
 					</p>
 				</td>
 			</tr>
+			<?php
+			// Ссылки на оферту и юридическую информацию — из словаря на языке заказа.
+			$offer_url = moveat_email_text( $t, 'offer_url' );
+			$legal_url = moveat_email_text( $t, 'legal_url' );
+			?>
+			<?php if ( $offer_url ) : ?>
+			<tr>
+				<td style="padding:0 20px 5px;text-align:center;">
+					<a href="<?php echo esc_url( $offer_url ); ?>" target="_blank" rel="noopener" style="color:#ff7f13;text-decoration:underline;font-size:14px;"><?php echo esc_html( moveat_email_text( $t, 'offer_link' ) ); ?></a>
+				</td>
+			</tr>
+			<?php endif; ?>
 			<tr>
 				<td style="padding:20px;text-align:center;font-size:12px;color:#999;">
-					<?php echo esc_html( moveat_email_text( $t, 'footer' ) ); ?>
+					<?php if ( $legal_url ) : ?>
+						<a href="<?php echo esc_url( $legal_url ); ?>" target="_blank" rel="noopener" style="color:#999;text-decoration:underline;font-size:12px;"><?php echo esc_html( moveat_email_text( $t, 'footer' ) ); ?></a>
+					<?php else : ?>
+						<?php echo esc_html( moveat_email_text( $t, 'footer' ) ); ?>
+					<?php endif; ?>
 				</td>
 			</tr>
 		</table>

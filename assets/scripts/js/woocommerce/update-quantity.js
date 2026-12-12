@@ -1,4 +1,5 @@
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 import {
 	refreshCartData,
 	toggleSummaryLoader,
@@ -113,7 +114,7 @@ function initUpdateQuantity() {
 					dec.classList.toggle("unactive", currentQty <= 1);
 					dec.setAttribute("aria-disabled", currentQty <= 1 ? "true" : "false");
 				}
-				showSystemMessage("error", "Не удалось обновить количество товара");
+				showSystemMessage("error", t("cart", "update_error"));
 			} finally {
 				// Выключаем лоадер и снимаем блокировку со списка
 				toggleSummaryLoader(false);

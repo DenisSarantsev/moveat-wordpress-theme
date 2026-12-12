@@ -4,6 +4,7 @@
 	чтобы не дублировать одну и ту же логику в каждом обработчике.
 */
 import { syncCartCount } from "./cart-count.js";
+import { t, tPlural } from "../../modules/i18n.js";
 
 // --- Управление лоадером в блоке summary ---
 // Показывает или скрывает лоадер в блоке summary корзины.
@@ -36,7 +37,7 @@ function formatUsd(value) {
 }
 
 function formatUah(value) {
-	return `${Math.round(value)} грн`;
+	return `${Math.round(value)} ${t("cart", "currency_uah")}`;
 }
 
 // --- Обновление итогов в блоке summary ---
@@ -70,7 +71,7 @@ function updateSummaryFromDom(cartCount = null) {
 	const count = Number.isFinite(Number(cartCount))
 		? Number(cartCount)
 		: items.length;
-	countEl.textContent = `${count} товара в корзине`;
+	countEl.textContent = tPlural("cart", "items_count", count);
 
 	if (checkoutButton) {
 		if (count > 0) {
@@ -164,9 +165,9 @@ function renderEmptyCartState() {
 	const empty = document.createElement("div");
 	empty.className = "cart-page__empty";
 	empty.innerHTML = `
-		<h3 class="cart-page__empty-title">Корзина пуста</h3>
-		<p class="cart-page__empty-text">Вы ещё не добавили ни одного товара. Перейдите в каталог, чтобы выбрать продукты.</p>
-		<a href="${shopLink}" class="primary-button cart-page__empty-action">Перейти в каталог</a>
+		<h3 class="cart-page__empty-title">${t("cart", "empty_title")}</h3>
+		<p class="cart-page__empty-text">${t("cart", "empty_text")}</p>
+		<a href="${shopLink}" class="primary-button cart-page__empty-action">${t("cart", "empty_action")}</a>
 	`;
 	content.appendChild(empty);
 }
@@ -296,7 +297,7 @@ export async function refreshCartData(cart) {
 
 			// Обновляем количество товаров в summary
 			const countEl = document.querySelector(".cart-page__summary-count");
-			if (countEl) countEl.textContent = `${count} товара в корзине`;
+			if (countEl) countEl.textContent = tPlural("cart", "items_count", count);
 		} else {
 			// fallback — старое поведение: пересчитать суммы из DOM
 			updateSummaryFromDom(count || null);

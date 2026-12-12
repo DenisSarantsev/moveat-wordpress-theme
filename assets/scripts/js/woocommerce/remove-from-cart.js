@@ -1,4 +1,5 @@
 import { showSystemMessage } from "../modules/system-message.js";
+import { t } from "../modules/i18n.js";
 import {
 	refreshCartData,
 	toggleSummaryLoader,
@@ -69,7 +70,7 @@ function initRemoveFromCart() {
 				// showSystemMessage("success", "Товар удален из корзины");
 			} catch (error) {
 				console.error(error);
-				showSystemMessage("error", "Возникла ошибка во время удаления товара");
+				showSystemMessage("error", t("cart", "remove_error"));
 			} finally {
 				toggleSummaryLoader(false);
 				toggleListLock(false);
